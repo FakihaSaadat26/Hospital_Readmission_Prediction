@@ -1,0 +1,52 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+.venv
+pip-log.txt
+pip-delete-this-directory.txt
+.pytest_cache/
+*.egg-info/
+dist/
+build/
+
+# PyTorch
+*.pt
+*.pth
+checkpoints/
+
+# Data
+*.csv
+*.xlsx
+*.xls
+*.db
+*.sqlite
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Logs
+logs/
+*.log
+
+# Models and outputs
+models/
+outputs/
+results/
+
+# Flask
+instance/
+.webassets-cache
+
+# Environment
+.env
+.env.local

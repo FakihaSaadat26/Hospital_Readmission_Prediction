@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CardioSentinel - Hospital Readmission Prediction</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <div class="logo">
+                    <h1>🏥 CardioSentinel</h1>
+                    <p>AI-Powered Hospital Readmission Prediction System</p>
+                </div>
+                <div class="model-info" id="modelInfo">
+                    <span class="status">Model: Loading...</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Navigation -->
+        <nav class="tabs">
+            <button class="tab-btn active" data-tab="predict">Single Prediction</button>
+            <button class="tab-btn" data-tab="batch">Batch Analysis</button>
+            <button class="tab-btn" data-tab="insights">Model Insights</button>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="content">
+            <!-- Single Prediction Tab -->
+            <div class="tab-content active" id="predict">
+                <div class="card">
+                    <h2>Patient Readmission Risk Assessment</h2>
+                    <p class="subtitle">Enter patient clinical data to predict 30-day readmission risk</p>
+                    
+                    <form id="predictionForm" class="form-grid">
+                        <div class="form-group">
+                            <label for="timeInHospital">Time in Hospital (days)</label>
+                            <input type="number" id="timeInHospital" name="time_in_hospital" min="0" value="5" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="numLabProcedures">Lab Procedures</label>
+                            <input type="number" id="numLabProcedures" name="num_lab_procedures" min="0" value="40" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="numProcedures">Procedures</label>
+                            <input type="number" id="numProcedures" name="num_procedures" min="0" value="1" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="numMedications">Medications</label>
+                            <input type="number" id="numMedications" name="num_medications" min="0" value="16" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="numberDiagnoses">Number of Diagnoses</label>
+                            <input type="number" id="numberDiagnoses" name="number_diagnoses" min="0" value="3" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="numberInpatient">Inpatient Visits (Prior)</label>
+                            <input type="number" id="numberInpatient" name="number_inpatient" min="0" value="0" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="numberOutpatient">Outpatient Visits (Prior)</label>
+                            <input type="number" id="numberOutpatient" name="number_outpatient" min="0" value="0" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="numberEmergency">Emergency Visits (Prior)</label>
+                            <input type="number" id="numberEmergency" name="number_emergency" min="0" value="0" required>
+                        </div>
+                    </form>
+
+                    <div class="form-actions">
+                        <button class="btn btn-primary" id="predictBtn">Predict Readmission Risk</button>
+                        <button class="btn btn-secondary" id="resetBtn">Clear Form</button>
+                    </div>
+                </div>
+
+                <!-- Prediction Results -->
+                <div id="resultsContainer" class="results-container" style="display: none;">
+                    <div class="card">
+                        <h3>Prediction Results</h3>
+                        
+                        <div class="risk-meter">
+                            <div class="risk-gauge">
+                                <canvas id="riskGauge" width="200" height="200"></canvas>
+                            </div>
+                            <div class="risk-details">
+                                <div id="riskLevelBadge" class="risk-badge"></div>
+                                <div class="metric-row">
+                                    <span class="label">Readmission Probability:</span>
+                                    <span id="probability" class="value">--</span>
+                                </div>
+                                <div class="metric-row">
+                                    <span class="label">Confidence:</span>
+                                    <span id="confidence" class="value">--</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="recommendation">
+                            <h4>Clinical Recommendation</h4>
+                            <p id="recommendation">--</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Batch Analysis Tab -->
+            <div class="tab-content" id="batch">
+                <div class="card">
+                    <h2>Batch Prediction</h2>
+                    <p class="subtitle">Upload CSV file for batch readmission predictions</p>
+                    
+                    <div class="upload-area" id="uploadArea">
+                        <p>📁 Drag & Drop CSV file here or click to browse</p>
+                        <input type="file" id="fileInput" accept=".csv" hidden>
+                    </div>
+
+                    <div class="form-actions">
+                        <button class="btn btn-primary" id="uploadBtn">Upload & Analyze</button>
+                    </div>
+                </div>
+
+                <!-- Batch Results -->
+                <div id="batchResultsContainer" class="results-container" style="display: none;">
+                    <div class="card">
+                        <h3>Batch Analysis Results</h3>
+                        
+                        <div class="stats-grid">
+                            <div class="stat-box">
+                                <div class="stat-number" id="totalSamples">0</div>
+                                <div class="stat-label">Total Patients</div>
+                            </div>
+                            <div class="stat-box high-risk">
+                                <div class="stat-number" id="highRiskCount">0</div>
+                                <div class="stat-label">High Risk</div>
+                            </div>
+                            <div class="stat-box medium-risk">
+                                <div class="stat-number" id="mediumRiskCount">0</div>
+                                <div class="stat-label">Medium Risk</div>
+                            </div>
+                            <div class="stat-box low-risk">
+                                <div class="stat-number" id="lowRiskCount">0</div>
+                                <div class="stat-label">Low Risk</div>
+                            </div>
+                        </div>
+
+                        <div class="chart-container">
+                            <canvas id="riskDistrictChart"></canvas>
+                        </div>
+
+                        <div class="predictions-table">
+                            <h4>Top 10 High-Risk Patients</h4>
+                            <table id="predictionsTable">
+                                <thead>
+                                    <tr>
+                                        <th>Patient ID</th>
+                                        <th>Readmission Probability</th>
+                                        <th>Risk Level</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tableBody">
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Model Insights Tab -->
+            <div class="tab-content" id="insights">
+                <div class="card">
+                    <h2>Model Information & Training History</h2>
+                    
+                    <div class="model-details">
+                        <h3>Model Configuration</h3>
+                        <div id="modelDetails" class="details-grid">
+                            <div class="detail-item">
+                                <span class="label">Model Type:</span>
+                                <span id="detailModelType" class="value">--</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="label">Parameters:</span>
+                                <span id="detailParameters" class="value">--</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="label">Device:</span>
+                                <span id="detailDevice" class="value">--</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="label">Decision Threshold:</span>
+                                <span id="detailThreshold" class="value">--</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="training-history">
+                        <h3>Training History</h3>
+                        <div class="chart-container">
+                            <canvas id="trainingChart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="model-description">
+                        <h3>Model Architecture</h3>
+                        <p>This system uses an advanced LSTM neural network with attention mechanisms to analyze patient temporal medical history and predict 30-day hospital readmission risk.</p>
+                        <ul>
+                            <li><strong>Input:</strong> Time-series patient encounter data (6 past encounters)</li>
+                            <li><strong>Processing:</strong> Bidirectional LSTM with self-attention</li>
+                            <li><strong>Output:</strong> Readmission probability (0-1)</li>
+                            <li><strong>Target:</strong> 30-day readmission prediction</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Loading Spinner -->
+        <div class="spinner" id="spinner" style="display: none;"></div>
+
+        <!-- Toast Notifications -->
+        <div class="toast-container" id="toastContainer"></div>
+    </div>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
